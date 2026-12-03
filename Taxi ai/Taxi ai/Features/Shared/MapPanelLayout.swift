@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Container for screens made of a map and a detail panel.
+/// Container for screens made of a map (or other main content) and a detail panel.
 ///
 /// Stacks the map above the panel in compact or tall spaces. In wide
 /// regular-width spaces such as iPhone Duo's inner display, the map takes the
@@ -14,14 +14,22 @@ struct MapPanelLayout<MapContent: View, Panel: View>: View {
     /// When stacked, lays the panel over the bottom of the map instead of
     /// below it, for panels drawn as a sheet with rounded top corners.
     var panelOverlapsMap = false
-    /// Menu state. Beside the map the layout shows the menu button itself, at
-    /// the top-trailing corner of the panel, where the menu opens.
-    @Binding var isMenuPresented: Bool
+    /// Menu state, for screens that have a menu. Beside the map the layout
+    /// shows the menu button itself, at the top-trailing corner of the panel,
+    /// where the menu opens.
+    var isMenuPresented: Binding<Bool>?
     @ViewBuilder var map: MapContent
     @ViewBuilder var panel: Panel
 
     private var arrangement: MapPanelArrangement {
         .make(for: geometry, horizontalSizeClass: horizontalSizeClass)
+    }
+
+    /// Space the panel leaves at the top when it reaches the top edge.
+    private var panelTopPadding: CGFloat {
+        isMenuPresented == nil
+            ? topSafeAreaInset
+            : ChromeLayout.panelTopPadding(safeAreaTop: topSafeAreaInset)
     }
 
     private var layout: AnyLayout {
@@ -44,14 +52,14 @@ struct MapPanelLayout<MapContent: View, Panel: View>: View {
             panel
                 // Beside the map the panel reaches the top edge, so it leaves
                 // room for the menu button; stacked, the map is above it.
-                .padding(.top, isSideBySide ? ChromeLayout.panelTopPadding(safeAreaTop: topSafeAreaInset) : 0)
+                .padding(.top, isSideBySide ? panelTopPadding : 0)
                 // Content sits at the bottom of the column, within thumb reach.
                 .frame(maxHeight: isSideBySide ? .infinity : nil, alignment: .bottom)
                 // Fill the column beside the map; stacked panels draw their own background.
                 .background(isSideBySide ? AnyShapeStyle(.background) : AnyShapeStyle(.clear))
                 .overlay(alignment: .topTrailing) {
-                    if isSideBySide {
-                        AppMenuButton(isPresented: $isMenuPresented)
+                    if isSideBySide, let isMenuPresented {
+                        AppMenuButton(isPresented: isMenuPresented)
                             .padding(.top, menuTopPadding)
                             .padding(.trailing, 16)
                     }

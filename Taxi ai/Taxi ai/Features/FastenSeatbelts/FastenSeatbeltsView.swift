@@ -13,7 +13,7 @@ struct FastenSeatbeltsView: View {
 
     var body: some View {
         ZStack {
-            IllustratedScreenLayout {
+            IllustratedScreenLayout(viewModel: viewModel) {
                 FastenSeatbeltsHeader(isMenuPresented: $isMenuPresented)
             } illustration: {
                 SeatbeltIllustration()

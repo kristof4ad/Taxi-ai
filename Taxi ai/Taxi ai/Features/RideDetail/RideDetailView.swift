@@ -12,38 +12,44 @@ struct RideDetailView: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(spacing: 0) {
-                        RideDetailTopRow(isMenuPresented: $isMenuPresented)
+            // On wide displays the route map fills the leading half and the
+            // details stay together in the trailing half.
+            TrailingColumnLayout {
+                RideDetailMap(viewModel: viewModel)
+            } content: {
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            RideDetailTopRow(isMenuPresented: $isMenuPresented)
 
-                        RideDetailMap(viewModel: viewModel)
+                            RideDetailInlineMap(viewModel: viewModel)
 
-                        RideDetailStats(viewModel: viewModel, tipAmount: rating?.tipAmount)
+                            RideDetailStats(viewModel: viewModel, tipAmount: rating?.tipAmount)
 
-                        RideDetailRouteCard(viewModel: viewModel)
+                            RideDetailRouteCard(viewModel: viewModel)
 
-                        RideDetailPayment(viewModel: viewModel)
+                            RideDetailPayment(viewModel: viewModel)
 
-                        if let rating {
+                            if let rating {
+                                Divider()
+                                    .padding(.horizontal, 16)
+
+                                RideDetailRatingSection(
+                                    rating: rating,
+                                    currencyCode: viewModel.displayCurrencyCode
+                                )
+                            }
+
                             Divider()
                                 .padding(.horizontal, 16)
 
-                            RideDetailRatingSection(
-                                rating: rating,
-                                currencyCode: viewModel.displayCurrencyCode
-                            )
+                            RideDetailLostItem()
                         }
-
-                        Divider()
-                            .padding(.horizontal, 16)
-
-                        RideDetailLostItem()
                     }
-                }
-                .scrollIndicators(.hidden)
+                    .scrollIndicators(.hidden)
 
-                RideDetailFinishedButton(onFinished: onFinished)
+                    RideDetailFinishedButton(onFinished: onFinished)
+                }
             }
             .background(.background)
             .ignoresSafeArea(edges: [.top, .bottom])
@@ -100,7 +106,21 @@ private struct RideDetailMap: View {
         }
         .mapStyle(.standard)
         .allowsHitTesting(false)
-        .frame(height: 260)
+    }
+}
+
+/// The route map as a band inside the details, shown only when the map does
+/// not already fill the leading half of the screen.
+private struct RideDetailInlineMap: View {
+    var viewModel: TripViewModel
+
+    @Environment(\.isMapPanelSideBySide) private var showsMapBeside
+
+    var body: some View {
+        if !showsMapBeside {
+            RideDetailMap(viewModel: viewModel)
+                .frame(height: 260)
+        }
     }
 }
 

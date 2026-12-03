@@ -8,12 +8,12 @@ struct PickupNavigationView: View {
     var onDismiss: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
+        MapPanelLayout {
             DirectionSection(
                 viewModel: viewModel,
                 onDismiss: onDismiss
             )
-
+        } panel: {
             PickupNavigationBottomCard(viewModel: viewModel)
         }
         .onAppear {

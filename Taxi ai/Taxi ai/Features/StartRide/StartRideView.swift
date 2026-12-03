@@ -13,7 +13,7 @@ struct StartRideView: View {
 
     var body: some View {
         ZStack {
-            IllustratedScreenLayout {
+            IllustratedScreenLayout(viewModel: viewModel) {
                 VStack(spacing: 0) {
                     StartRideTopBar(isMenuPresented: $isMenuPresented)
 

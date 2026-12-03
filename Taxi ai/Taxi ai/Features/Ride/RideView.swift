@@ -14,8 +14,8 @@ struct RideView: View {
 
     var body: some View {
         ZStack {
-            IllustratedScreenLayout {
-                RideTopSection(viewModel: viewModel)
+            IllustratedScreenLayout(viewModel: viewModel) {
+                RideTopSection(viewModel: viewModel, isMenuPresented: $isMenuPresented)
             } illustration: {
                 RideMapSection(
                     viewModel: viewModel,
@@ -76,18 +76,30 @@ struct RideView: View {
 /// Destination heading.
 private struct RideTopSection: View {
     var viewModel: TripViewModel
+    @Binding var isMenuPresented: Bool
+
+    /// On wide displays the map moves to the leading half, so the menu button
+    /// sits above the heading here, in the screen's top-trailing corner.
+    @Environment(\.isMapPanelSideBySide) private var showsMapBeside
 
     var body: some View {
-        VStack(spacing: 4) {
-            Text("Heading to")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        VStack(spacing: 12) {
+            if showsMapBeside {
+                AppMenuButton(isPresented: $isMenuPresented)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
 
-            Text(viewModel.destinationName ?? "Destination")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Color.taxiGold)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 300)
+            VStack(spacing: 4) {
+                Text("Heading to")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+
+                Text(viewModel.destinationName ?? "Destination")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Color.taxiGold)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 300)
+            }
         }
         .frame(maxWidth: .infinity)
         .topChromePadding()
@@ -102,6 +114,10 @@ private struct RideTopSection: View {
 private struct RideMapSection: View {
     @Bindable var viewModel: TripViewModel
     @Binding var isMenuPresented: Bool
+
+    /// On wide displays the trip map fills the leading half of the screen, so
+    /// this section keeps only its buttons.
+    @Environment(\.isMapPanelSideBySide) private var showsMapBeside
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -126,13 +142,18 @@ private struct RideMapSection: View {
             .mapStyle(.standard)
             .mapControls {}
             .clipShape(.rect(cornerRadius: 16))
+            .opacity(showsMapBeside ? 0 : 1)
+            .allowsHitTesting(!showsMapBeside)
+            .accessibilityHidden(showsMapBeside)
 
             VStack(spacing: 12) {
-                AppMenuButton(isPresented: $isMenuPresented)
+                if !showsMapBeside {
+                    AppMenuButton(isPresented: $isMenuPresented)
+                }
                 RideRouteButton(action: viewModel.recenterRideCamera)
             }
-            .padding(.top, 12)
-            .padding(.trailing, 12)
+            .padding(.top, showsMapBeside ? 0 : 12)
+            .padding(.trailing, showsMapBeside ? 0 : 12)
         }
         .padding(.horizontal, 16)
     }

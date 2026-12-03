@@ -12,7 +12,7 @@ struct ExitVehicleView: View {
 
     var body: some View {
         ZStack {
-            IllustratedScreenLayout {
+            IllustratedScreenLayout(viewModel: viewModel) {
                 VStack(spacing: 0) {
                     ExitVehicleTopRow(
                         onRateRide: onRateRide,
