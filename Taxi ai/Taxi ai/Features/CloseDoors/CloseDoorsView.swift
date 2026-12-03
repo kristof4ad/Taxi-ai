@@ -13,23 +13,25 @@ struct CloseDoorsView: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
-                CloseDoorsTopRow(
-                    onRateRide: onRateRide,
-                    isMenuPresented: $isMenuPresented
-                )
+            IllustratedScreenLayout(viewModel: viewModel) {
+                VStack(spacing: 0) {
+                    CloseDoorsTopRow(
+                        onRateRide: onRateRide,
+                        isMenuPresented: $isMenuPresented
+                    )
 
-                CloseDoorsTitle()
-
+                    CloseDoorsTitle()
+                }
+            } illustration: {
                 CarTopViewImage()
-
+            } actions: {
                 CloseDoorsBottomSection(
                     viewModel: viewModel,
                     onFinishRide: onFinishRide
                 )
             }
             .background(.gray.opacity(0.1))
-            .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(edges: [.top, .bottom])
 
             AppMenuOverlay(
                 isPresented: $isMenuPresented,
@@ -70,7 +72,7 @@ private struct CloseDoorsTopRow: View {
 
             AppMenuButton(isPresented: $isMenuPresented)
         }
-        .padding(.top, 62)
+        .topChromePadding()
         .padding(.horizontal, 16)
     }
 }
@@ -97,7 +99,10 @@ private struct CarTopViewImage: View {
         Image(decorative: "CarTopView")
             .resizable()
             .scaledToFit()
+            .clipShape(.rect(cornerRadius: 16))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Keeps the photo clear of the title above and the buttons below.
+            .padding(16)
     }
 }
 
@@ -160,7 +165,7 @@ private struct CloseDoorsBottomSection: View {
             GoldButton(title: "Finish Ride", action: onFinishRide)
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 32)
+        .padding(.bottom, 16)
         .sheet(isPresented: $showWalkingDirections) {
             WalkingDirectionsView(
                 viewModel: viewModel,

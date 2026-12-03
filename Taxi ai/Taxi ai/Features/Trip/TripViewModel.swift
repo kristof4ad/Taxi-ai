@@ -27,6 +27,10 @@ final class TripViewModel {
     var route: MKRoute?
     var tripInfo: TripInfo?
     var cameraPosition: MapCameraPosition = .userLocation(fallback: .automatic)
+    /// The camera the trip map last showed, kept so a replacement map can
+    /// restore a view the user panned or zoomed to. Not observed: it changes
+    /// on every map movement and no view needs to redraw for it.
+    @ObservationIgnored var lastRenderedCamera: MapCamera?
 
     /// Whether the trunk is currently open, shared across exit and close-doors screens.
     var isTrunkOpen = false

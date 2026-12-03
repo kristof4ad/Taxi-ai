@@ -258,13 +258,13 @@ private struct FindDestinationView: View {
     var onDismiss: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
+        MapPanelLayout {
             FindDestinationDirectionSection(
                 viewModel: viewModel,
                 walkingRoute: walkingRoute,
                 onDismiss: onDismiss
             )
-
+        } panel: {
             FindDestinationBottomCard(viewModel: viewModel)
         }
         .onAppear {

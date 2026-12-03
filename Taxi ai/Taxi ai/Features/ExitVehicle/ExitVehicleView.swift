@@ -12,23 +12,25 @@ struct ExitVehicleView: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
-                ExitVehicleTopRow(
-                    onRateRide: onRateRide,
-                    isMenuPresented: $isMenuPresented
-                )
+            IllustratedScreenLayout(viewModel: viewModel) {
+                VStack(spacing: 0) {
+                    ExitVehicleTopRow(
+                        onRateRide: onRateRide,
+                        isMenuPresented: $isMenuPresented
+                    )
 
-                ExitVehicleTextSection()
-
+                    ExitVehicleTextSection()
+                }
+            } illustration: {
                 DoorIllustrationView()
-
+            } actions: {
                 ExitVehicleActionButtons(
                     viewModel: viewModel,
                     onOpenDoor: onOpenDoor
                 )
             }
             .background(.gray.opacity(0.1))
-            .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(edges: [.top, .bottom])
 
             AppMenuOverlay(
                 isPresented: $isMenuPresented,
@@ -69,7 +71,7 @@ private struct ExitVehicleTopRow: View {
 
             AppMenuButton(isPresented: $isMenuPresented)
         }
-        .padding(.top, 62)
+        .topChromePadding()
         .padding(.horizontal, 16)
     }
 }
@@ -173,13 +175,14 @@ private struct DoorIllustrationView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipShape(.rect)
+        .padding(.vertical, 8)
     }
 }
 
 // MARK: - Door Shapes
 
 /// Outer door panel outline.
-private struct DoorPanelShape: Shape {
+nonisolated private struct DoorPanelShape: Shape {
     func path(in rect: CGRect) -> Path {
         let w = rect.width
         let h = rect.height
@@ -194,7 +197,7 @@ private struct DoorPanelShape: Shape {
 }
 
 /// Window area at the top of the door.
-private struct DoorWindowShape: Shape {
+nonisolated private struct DoorWindowShape: Shape {
     func path(in rect: CGRect) -> Path {
         let w = rect.width
         let h = rect.height
@@ -212,7 +215,7 @@ private struct DoorWindowShape: Shape {
 }
 
 /// Inner window pane.
-private struct DoorInnerWindowShape: Shape {
+nonisolated private struct DoorInnerWindowShape: Shape {
     func path(in rect: CGRect) -> Path {
         let w = rect.width
         let h = rect.height
@@ -230,7 +233,7 @@ private struct DoorInnerWindowShape: Shape {
 }
 
 /// Door handle outline.
-private struct DoorHandleShape: Shape {
+nonisolated private struct DoorHandleShape: Shape {
     func path(in rect: CGRect) -> Path {
         let w = rect.width
         let h = rect.height
@@ -325,6 +328,6 @@ private struct ExitVehicleActionButtons: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 32)
+        .padding(.bottom, 16)
     }
 }

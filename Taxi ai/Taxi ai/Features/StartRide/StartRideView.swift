@@ -13,17 +13,19 @@ struct StartRideView: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
-                StartRideTopBar(isMenuPresented: $isMenuPresented)
+            IllustratedScreenLayout(viewModel: viewModel) {
+                VStack(spacing: 0) {
+                    StartRideTopBar(isMenuPresented: $isMenuPresented)
 
-                StartRideHeading(destinationName: viewModel.destinationName)
-
+                    StartRideHeading(destinationName: viewModel.destinationName)
+                }
+            } illustration: {
                 StartRideCircle(onStartRide: onStartRide)
-
+            } actions: {
                 StartRideActionButtons(onEditTrip: { showEditTrip = true })
             }
             .background(.background)
-            .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(edges: [.top, .bottom])
 
             AppMenuOverlay(
                 isPresented: $isMenuPresented,
@@ -61,7 +63,7 @@ private struct StartRideTopBar: View {
 
             AppMenuButton(isPresented: $isMenuPresented)
         }
-        .padding(.top, 62)
+        .topChromePadding()
         .padding(.horizontal, 16)
     }
 }
@@ -149,7 +151,7 @@ private struct StartRideActionButtons: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 32)
+        .padding(.bottom, 16)
     }
 }
 

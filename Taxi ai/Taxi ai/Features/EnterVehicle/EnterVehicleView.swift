@@ -18,22 +18,24 @@ struct EnterVehicleView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            EnterVehicleMapSection(
-                viewModel: viewModel,
-                walkingRoute: walkingRoute,
-                isMenuPresented: $isMenuPresented
-            )
-            .ignoresSafeArea(edges: .top)
-
-            EnterVehicleBottomSheet(
-                viewModel: viewModel,
-                onFindVehicle: onFindVehicle,
-                onOpenDoor: onOpenDoor,
-                onHorn: { soundPlayer?.playHorn() },
-                onLights: { flashTrigger += 1 },
-                onUnlock: { soundPlayer?.playLock() },
-                onHazard: { hazardTrigger += 1 }
-            )
+            MapPanelLayout(panelOverlapsMap: true, isMenuPresented: $isMenuPresented) {
+                EnterVehicleMapSection(
+                    viewModel: viewModel,
+                    walkingRoute: walkingRoute,
+                    isMenuPresented: $isMenuPresented
+                )
+            } panel: {
+                EnterVehicleBottomSheet(
+                    viewModel: viewModel,
+                    onFindVehicle: onFindVehicle,
+                    onOpenDoor: onOpenDoor,
+                    onHorn: { soundPlayer?.playHorn() },
+                    onLights: { flashTrigger += 1 },
+                    onUnlock: { soundPlayer?.playLock() },
+                    onHazard: { hazardTrigger += 1 }
+                )
+            }
+            .ignoresSafeArea(edges: [.top, .bottom])
 
             HeadlightFlashOverlay(trigger: flashTrigger)
             HazardBlinkOverlay(trigger: hazardTrigger)
@@ -110,9 +112,9 @@ private struct EnterVehicleMapSection: View {
             .mapControls {}
 
             VStack(spacing: 12) {
-                AppMenuButton(isPresented: $isMenuPresented)
+                MapMenuButton(isPresented: $isMenuPresented)
             }
-            .padding(.top, 62)
+            .topChromePadding()
             .padding(.trailing, 16)
         }
     }
@@ -172,6 +174,7 @@ private struct EnterVehicleBottomSheet: View {
     var onHazard: () -> Void
 
     @State private var isUnlocked = false
+    @Environment(\.isMapPanelSideBySide) private var isSideBySide
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -199,7 +202,8 @@ private struct EnterVehicleBottomSheet: View {
             .background,
             in: .rect(cornerRadii: .init(topLeading: 24, topTrailing: 24))
         )
-        .shadow(color: .black.opacity(0.08), radius: 8, y: -4)
+        // The sheet shadow only makes sense when the panel floats over the map.
+        .shadow(color: .black.opacity(isSideBySide ? 0 : 0.08), radius: 8, y: -4)
     }
 }
 

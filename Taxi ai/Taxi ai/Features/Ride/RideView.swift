@@ -14,18 +14,18 @@ struct RideView: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
-                RideTopSection(viewModel: viewModel)
-
+            IllustratedScreenLayout(viewModel: viewModel) {
+                RideTopSection(viewModel: viewModel, isMenuPresented: $isMenuPresented)
+            } illustration: {
                 RideMapSection(
                     viewModel: viewModel,
                     isMenuPresented: $isMenuPresented
                 )
-
+            } actions: {
                 RideActionButtons(onEditTrip: { showEditTrip = true })
             }
             .background(.background)
-            .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(edges: [.top, .bottom])
 
             AppMenuOverlay(
                 isPresented: $isMenuPresented,
@@ -76,21 +76,33 @@ struct RideView: View {
 /// Destination heading.
 private struct RideTopSection: View {
     var viewModel: TripViewModel
+    @Binding var isMenuPresented: Bool
+
+    /// On wide displays the map moves to the leading half, so the menu button
+    /// sits above the heading here, in the screen's top-trailing corner.
+    @Environment(\.isMapPanelSideBySide) private var showsMapBeside
 
     var body: some View {
-        VStack(spacing: 4) {
-            Text("Heading to")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        VStack(spacing: 12) {
+            if showsMapBeside {
+                AppMenuButton(isPresented: $isMenuPresented)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
 
-            Text(viewModel.destinationName ?? "Destination")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Color.taxiGold)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 300)
+            VStack(spacing: 4) {
+                Text("Heading to")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+
+                Text(viewModel.destinationName ?? "Destination")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Color.taxiGold)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 300)
+            }
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 62)
+        .topChromePadding()
         .padding(.bottom, 16)
         .padding(.horizontal, 16)
     }
@@ -103,36 +115,49 @@ private struct RideMapSection: View {
     @Bindable var viewModel: TripViewModel
     @Binding var isMenuPresented: Bool
 
+    /// On wide displays the trip map fills the leading half of the screen, so
+    /// this section keeps only its buttons.
+    @Environment(\.isMapPanelSideBySide) private var showsMapBeside
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            Map(position: $viewModel.cameraPosition) {
-                if let destination = viewModel.destination {
-                    Annotation("Destination", coordinate: destination) {
-                        DestinationMarkerView()
+            if showsMapBeside {
+                // Only one map may drive the trip's camera at a time; this
+                // keeps the column's height without a second map.
+                Color.clear
+            } else {
+                Map(position: $viewModel.cameraPosition) {
+                    if let destination = viewModel.destination {
+                        Annotation("Destination", coordinate: destination) {
+                            DestinationMarkerView()
+                        }
+                    }
+
+                    if let route = viewModel.route {
+                        MapPolyline(route)
+                            .stroke(.blue, lineWidth: 5)
+                    }
+
+                    if let position = viewModel.simulationEngine.currentPosition {
+                        Annotation("", coordinate: position) {
+                            CarMarkerView(bearing: viewModel.simulationEngine.currentBearing)
+                        }
                     }
                 }
-
-                if let route = viewModel.route {
-                    MapPolyline(route)
-                        .stroke(.blue, lineWidth: 5)
-                }
-
-                if let position = viewModel.simulationEngine.currentPosition {
-                    Annotation("", coordinate: position) {
-                        CarMarkerView(bearing: viewModel.simulationEngine.currentBearing)
-                    }
-                }
+                .mapStyle(.standard)
+                .mapControls {}
+                .restoresTripCamera(viewModel)
+                .clipShape(.rect(cornerRadius: 16))
             }
-            .mapStyle(.standard)
-            .mapControls {}
-            .clipShape(.rect(cornerRadius: 16))
 
             VStack(spacing: 12) {
-                AppMenuButton(isPresented: $isMenuPresented)
+                if !showsMapBeside {
+                    AppMenuButton(isPresented: $isMenuPresented)
+                }
                 RideRouteButton(action: viewModel.recenterRideCamera)
             }
-            .padding(.top, 12)
-            .padding(.trailing, 12)
+            .padding(.top, showsMapBeside ? 0 : 12)
+            .padding(.trailing, showsMapBeside ? 0 : 12)
         }
         .padding(.horizontal, 16)
     }
@@ -180,7 +205,7 @@ private struct RideActionButtons: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 16)
-        .padding(.bottom, 32)
+        .padding(.bottom, 16)
     }
 }
 
