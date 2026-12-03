@@ -142,28 +142,45 @@ private struct RideTrackingBottomCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 4) {
-                    if hasArrived {
-                        ArrivedHeader()
-                    } else {
-                        Text("Your ride is \(minutesAway) min away")
-                            .font(.title3.bold())
-                    }
+            // The card is only as tall as its content, so the map gets the
+            // rest of the screen. When the content cannot fit (large text, a
+            // long address) it scrolls instead of overflowing.
+            ViewThatFits(in: .vertical) {
+                RideTrackingDetails(viewModel: viewModel, hasArrived: hasArrived, minutesAway: minutesAway)
 
-                    TripTimeline(viewModel: viewModel)
+                ScrollView {
+                    RideTrackingDetails(viewModel: viewModel, hasArrived: hasArrived, minutesAway: minutesAway)
                 }
-                .padding()
+                .scrollIndicators(.hidden)
             }
-            .scrollIndicators(.hidden)
-            // The card is only as tall as its content: below the map the map
-            // gets the rest of the screen, beside it the card sits at the bottom.
-            .fixedSize(horizontal: false, vertical: true)
 
             GoToVehicleButton(isEnabled: hasArrived, action: onGoToVehicle)
                 .padding()
         }
         .background(.background)
+    }
+}
+
+// MARK: - Details
+
+/// Arrival status and the trip timeline.
+private struct RideTrackingDetails: View {
+    var viewModel: TripViewModel
+    var hasArrived: Bool
+    var minutesAway: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if hasArrived {
+                ArrivedHeader()
+            } else {
+                Text("Your ride is \(minutesAway) min away")
+                    .font(.title3.bold())
+            }
+
+            TripTimeline(viewModel: viewModel)
+        }
+        .padding()
     }
 }
 

@@ -121,30 +121,33 @@ private struct RideMapSection: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            Map(position: $viewModel.cameraPosition) {
-                if let destination = viewModel.destination {
-                    Annotation("Destination", coordinate: destination) {
-                        DestinationMarkerView()
+            if showsMapBeside {
+                // Only one map may drive the trip's camera at a time; this
+                // keeps the column's height without a second map.
+                Color.clear
+            } else {
+                Map(position: $viewModel.cameraPosition) {
+                    if let destination = viewModel.destination {
+                        Annotation("Destination", coordinate: destination) {
+                            DestinationMarkerView()
+                        }
+                    }
+
+                    if let route = viewModel.route {
+                        MapPolyline(route)
+                            .stroke(.blue, lineWidth: 5)
+                    }
+
+                    if let position = viewModel.simulationEngine.currentPosition {
+                        Annotation("", coordinate: position) {
+                            CarMarkerView(bearing: viewModel.simulationEngine.currentBearing)
+                        }
                     }
                 }
-
-                if let route = viewModel.route {
-                    MapPolyline(route)
-                        .stroke(.blue, lineWidth: 5)
-                }
-
-                if let position = viewModel.simulationEngine.currentPosition {
-                    Annotation("", coordinate: position) {
-                        CarMarkerView(bearing: viewModel.simulationEngine.currentBearing)
-                    }
-                }
+                .mapStyle(.standard)
+                .mapControls {}
+                .clipShape(.rect(cornerRadius: 16))
             }
-            .mapStyle(.standard)
-            .mapControls {}
-            .clipShape(.rect(cornerRadius: 16))
-            .opacity(showsMapBeside ? 0 : 1)
-            .allowsHitTesting(!showsMapBeside)
-            .accessibilityHidden(showsMapBeside)
 
             VStack(spacing: 12) {
                 if !showsMapBeside {
