@@ -38,5 +38,6 @@ struct TripMapView: View {
         }
         .mapStyle(.standard)
         .mapControls {}
+        .restoresTripCamera(viewModel)
     }
 }

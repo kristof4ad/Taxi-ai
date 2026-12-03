@@ -146,6 +146,7 @@ private struct RideMapSection: View {
                 }
                 .mapStyle(.standard)
                 .mapControls {}
+                .restoresTripCamera(viewModel)
                 .clipShape(.rect(cornerRadius: 16))
             }
 
