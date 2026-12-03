@@ -13,7 +13,7 @@ struct RoutePreviewView: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
+            MapPanelLayout(isMenuPresented: $isMenuPresented) {
                 RouteMapSection(
                     cameraPosition: $viewModel.cameraPosition,
                     route: viewModel.route,
@@ -21,13 +21,13 @@ struct RoutePreviewView: View {
                     onBack: onBack,
                     isMenuPresented: $isMenuPresented
                 )
-
+            } panel: {
                 RouteDetailsCard(
                     viewModel: viewModel,
                     onBook: onBook
                 )
             }
-            .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(edges: [.top, .bottom])
 
             AppMenuOverlay(
                 isPresented: $isMenuPresented,
@@ -70,9 +70,9 @@ private struct RouteMapSection: View {
             HStack {
                 BackButton(action: onBack)
                 Spacer()
-                AppMenuButton(isPresented: $isMenuPresented)
+                MapMenuButton(isPresented: $isMenuPresented)
             }
-            .padding(.top, 62)
+            .topChromePadding()
             .padding(.horizontal, 16)
         }
     }
@@ -134,7 +134,7 @@ private struct RouteDetailsCard: View {
                 action: onBook
             )
         }
-        .padding(.init(top: 20, leading: 16, bottom: 24, trailing: 16))
+        .padding(.init(top: 20, leading: 16, bottom: 16, trailing: 16))
         .background(.background)
     }
 }

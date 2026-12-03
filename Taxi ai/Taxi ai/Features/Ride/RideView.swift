@@ -14,18 +14,18 @@ struct RideView: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
+            IllustratedScreenLayout {
                 RideTopSection(viewModel: viewModel)
-
+            } illustration: {
                 RideMapSection(
                     viewModel: viewModel,
                     isMenuPresented: $isMenuPresented
                 )
-
+            } actions: {
                 RideActionButtons(onEditTrip: { showEditTrip = true })
             }
             .background(.background)
-            .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(edges: [.top, .bottom])
 
             AppMenuOverlay(
                 isPresented: $isMenuPresented,
@@ -90,7 +90,7 @@ private struct RideTopSection: View {
                 .frame(maxWidth: 300)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 62)
+        .topChromePadding()
         .padding(.bottom, 16)
         .padding(.horizontal, 16)
     }
@@ -180,7 +180,7 @@ private struct RideActionButtons: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 16)
-        .padding(.bottom, 32)
+        .padding(.bottom, 16)
     }
 }
 

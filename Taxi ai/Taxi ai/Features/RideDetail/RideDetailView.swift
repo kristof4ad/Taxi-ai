@@ -46,7 +46,7 @@ struct RideDetailView: View {
                 RideDetailFinishedButton(onFinished: onFinished)
             }
             .background(.background)
-            .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(edges: [.top, .bottom])
 
             AppMenuOverlay(
                 isPresented: $isMenuPresented,
@@ -73,7 +73,7 @@ private struct RideDetailTopRow: View {
 
             AppMenuButton(isPresented: $isMenuPresented)
         }
-        .padding(.top, 62)
+        .topChromePadding()
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
     }

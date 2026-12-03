@@ -3,7 +3,7 @@ import CoreLocation
 extension CLLocationCoordinate2D {
     /// Calculates the geographic bearing (in degrees, 0 = north, 90 = east)
     /// from this coordinate to another coordinate.
-    func bearing(to destination: CLLocationCoordinate2D) -> Double {
+    nonisolated func bearing(to destination: CLLocationCoordinate2D) -> Double {
         let lat1 = latitude * .pi / 180
         let lat2 = destination.latitude * .pi / 180
         let deltaLon = (destination.longitude - longitude) * .pi / 180

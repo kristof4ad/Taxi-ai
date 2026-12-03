@@ -10,6 +10,7 @@ struct AppMenuOverlay: View {
     var onCancel: () -> Void
     var onShowRideHistory: () -> Void
 
+    @Environment(\.topSafeAreaInset) private var topSafeAreaInset
     @State private var showCancelConfirmation = false
 
     var body: some View {
@@ -55,7 +56,7 @@ struct AppMenuOverlay: View {
                 .background(.background, in: .rect(cornerRadius: 14))
                 .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
                 .fixedSize(horizontal: true, vertical: true)
-                .padding(.top, 62)
+                .padding(.top, ChromeLayout.menuCardTopPadding(safeAreaTop: topSafeAreaInset))
                 .padding(.trailing, 16)
             }
             .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .topTrailing)))

@@ -13,17 +13,19 @@ struct FastenSeatbeltsView: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
+            IllustratedScreenLayout {
                 FastenSeatbeltsHeader(isMenuPresented: $isMenuPresented)
-
+            } illustration: {
                 SeatbeltIllustration()
-
+            } actions: {
                 FastenSeatbeltsActions(
                     onFastened: onFastened,
                     onEditTrip: { showEditTrip = true }
                 )
             }
             .background(.background)
+            // The actions keep their own margin from the bottom edge of the screen.
+            .ignoresSafeArea(edges: .bottom)
 
             AppMenuOverlay(
                 isPresented: $isMenuPresented,
@@ -90,8 +92,10 @@ private struct SeatbeltIllustration: View {
         Image(decorative: "SeatbeltIllustration")
             .resizable()
             .scaledToFit()
+            .clipShape(.rect(cornerRadius: 16))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.horizontal, 40)
+            // Keeps the illustration clear of the title above and the buttons below.
+            .padding(16)
     }
 }
 
@@ -132,7 +136,7 @@ private struct FastenSeatbeltsActions: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 32)
+        .padding(.bottom, 16)
     }
 }
 

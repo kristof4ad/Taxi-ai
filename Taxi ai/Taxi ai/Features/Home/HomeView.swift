@@ -14,13 +14,13 @@ struct HomeView: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
+            MapPanelLayout(isMenuPresented: $isMenuPresented) {
                 HomeMapSection(
                     cameraPosition: $viewModel.cameraPosition,
                     selectedDestination: viewModel.selectedDestination,
                     isMenuPresented: $isMenuPresented
                 )
-
+            } panel: {
                 BottomSheetSection(
                     viewModel: viewModel,
                     onPlaceSelected: onPlaceSelected,
@@ -85,6 +85,8 @@ private struct HomeMapSection: View {
     var selectedDestination: NearbyPlace?
     @Binding var isMenuPresented: Bool
 
+    @Environment(\.isMapPanelSideBySide) private var isSideBySide
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Map(position: $cameraPosition) {
@@ -98,10 +100,11 @@ private struct HomeMapSection: View {
             }
             .mapStyle(.standard)
             .mapControls {}
-            .frame(height: 420)
+            // Fixed height above the panel; full height beside it.
+            .frame(height: isSideBySide ? nil : 420)
 
-            AppMenuButton(isPresented: $isMenuPresented)
-                .padding(.top, 62)
+            MapMenuButton(isPresented: $isMenuPresented)
+                .topChromePadding()
                 .padding(.trailing, 16)
         }
     }

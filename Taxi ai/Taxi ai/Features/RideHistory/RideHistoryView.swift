@@ -42,7 +42,7 @@ struct RideHistoryView: View {
             RideHistoryDoneButton(color: Color.taxiGold, onDone: onDone)
         }
         .background(.gray.opacity(0.06))
-        .ignoresSafeArea(edges: .top)
+        .ignoresSafeArea(edges: [.top, .bottom])
         .sheet(item: $selectedRide) { ride in
             CompletedRideDetailView(ride: ride)
             .presentationDragIndicator(.visible)
@@ -80,7 +80,7 @@ private struct RideHistoryHeader: View {
 
             Spacer()
         }
-        .padding(.top, 62)
+        .topChromePadding()
         .padding(.horizontal, 16)
         .padding(.bottom, 16)
         .background(.background)
@@ -105,7 +105,8 @@ private struct RideHistoryDoneButton: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 16)
         .background(.background)
     }
 }

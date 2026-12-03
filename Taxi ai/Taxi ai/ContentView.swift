@@ -15,7 +15,9 @@ struct ContentView: View {
     @State private var pendingRating: RideRating?
 
     var body: some View {
-        Group {
+        // A ZStack, not a Group: its geometry keeps the window's safe area even
+        // when the current screen extends under it.
+        ZStack {
             switch currentScreen {
             case .welcome:
                 WelcomeView {
@@ -247,6 +249,7 @@ struct ContentView: View {
                 }
             }
         }
+        .providesTopSafeAreaInset()
         .sheet(isPresented: $isRatingPresented) {
             if let tripViewModel {
                 RateRideView(

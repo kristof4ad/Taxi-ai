@@ -43,12 +43,21 @@ private struct LogoView: View {
 private struct BottomButtonSection: View {
     var onTap: () -> Void
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     var body: some View {
         VStack(spacing: 12) {
-            GoldButton(title: "Let's Go!", action: onTap)
+            if horizontalSizeClass == .regular {
+                // On wide displays the button takes half the screen width, centered.
+                GoldButton(title: "Let's Go!", action: onTap)
+                    .containerRelativeFrame(.horizontal) { length, _ in length / 2 }
+            } else {
+                GoldButton(title: "Let's Go!", action: onTap)
+            }
         }
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
-        .padding(.bottom, 40)
+        .padding(.bottom, 16)
     }
 }
 

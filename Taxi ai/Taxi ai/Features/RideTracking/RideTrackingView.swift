@@ -12,15 +12,15 @@ struct RideTrackingView: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
+            MapPanelLayout(isMenuPresented: $isMenuPresented) {
                 RideTrackingMapSection(
                     viewModel: viewModel,
                     isMenuPresented: $isMenuPresented
                 )
-
+            } panel: {
                 RideTrackingBottomCard(viewModel: viewModel, onGoToVehicle: onGoToVehicle)
             }
-            .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(edges: [.top, .bottom])
 
             AppMenuOverlay(
                 isPresented: $isMenuPresented,
@@ -93,10 +93,10 @@ private struct RideTrackingMapSection: View {
             .mapControls {}
 
             VStack(spacing: 12) {
-                AppMenuButton(isPresented: $isMenuPresented)
+                MapMenuButton(isPresented: $isMenuPresented)
                 RouteButton(action: viewModel.recenterPickupCamera)
             }
-            .padding(.top, 62)
+            .topChromePadding()
             .padding(.trailing, 16)
         }
     }
@@ -156,6 +156,9 @@ private struct RideTrackingBottomCard: View {
                 .padding()
             }
             .scrollIndicators(.hidden)
+            // The card is only as tall as its content: below the map the map
+            // gets the rest of the screen, beside it the card sits at the bottom.
+            .fixedSize(horizontal: false, vertical: true)
 
             GoToVehicleButton(isEnabled: hasArrived, action: onGoToVehicle)
                 .padding()
